@@ -165,6 +165,9 @@ def sweep(mch, cfg, sdr_cache, crate_name=None, fec_lookup=None):
     # AMC slots we bridge into: their MMC is authoritative, so the MCH's
     # mirrored copy of the same rails is skipped rather than kept-then-dropped
     bridged = {t.get("slot") for t in cfg["targets"] if t.get("kind") == "amc"}
+    # slots marked NONE in amc-aliases.json: the MCH still mirrors their old
+    # sensor records as 'ns', which would show up as a board reading nothing
+    absent = set(cfg.get("absent_slots") or [])
     taken_display = {}
     # Every AMC MMC shares entity 192.0, so "last one wins" would label a shelf
     # row as the highest slot. Drop any entity that maps to more than one AMC.
@@ -251,6 +254,8 @@ def sweep(mch, cfg, sdr_cache, crate_name=None, fec_lookup=None):
             # real one into the "[entity]" disambiguation. State sensors are
             # exempt: "HS 015 AMC11" carries the FRU M-state (Transition to
             # M4), which the AMC's MMC does not report at all.
+            if target["id"] == "shelf" and amc in absent:
+                continue                     # no board in that slot any more
             if target["id"] == "shelf" and amc in bridged and kind != "state":
                 continue
 
@@ -673,6 +678,8 @@ def main():
             print("empty slots (no board): %s -- not swept" % ", ".join(skipped),
                   file=sys.stderr, flush=True)
         cfg["targets"] = kept
+        cfg["absent_slots"] = [a for a in range(1, 13)
+                               if slot_absent(crate_name, a)]
     derived = [a for a in range(1, 13)
                if fec_lookup(crate_name, a) and not fec_explicit(crate_name, a)]
     if derived:

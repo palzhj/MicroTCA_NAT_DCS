@@ -2,6 +2,7 @@
   "_comment": "FEC names per (crate, AMC slot). These are assigned per installation, so they are a table, not a formula -- e.g. AMC1 of TVT..CD8 is FEC2..FEC10, but AMC2 of CD1 is FEC13. Fill in the slots you know; anything not listed still gets a name from 'fallback' so it is never blank. Restart mch-exporter@<crate> after editing; no rescan needed.",
 
   "table": {
+    "CD0": {"2": "NONE"},
     "TVT": {"1": "FEC2", "2":"NONE", "3":"NONE", "4":"NONE", "5":"NONE", "6":"NONE", "7":"NONE",  "8": "FEC110", "9": "FEC111", "10": "FEC112", "11": "FEC113",  "12":"NONE"},
     "CD1": {"1": "FEC3"},
     "CD2": {"1": "FEC4"},
