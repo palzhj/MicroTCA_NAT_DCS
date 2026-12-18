@@ -665,21 +665,15 @@ def main():
         "amc-aliases.json")
     fec_lookup, fec_explicit, slot_absent = load_amc_aliases(alias_path)
 
-    # NONE in amc-aliases.json means "no board in that slot": do not bridge
-    # into it -- an empty slot answers nothing and costs a timeout per cycle.
+    # The config is the authority on occupancy: scan_mch.py writes a target
+    # only for a slot whose hot-swap sensor says a board is seated. A hand-kept
+    # "NONE" in amc-aliases.json goes stale the moment a board moves, so it is
+    # no longer consulted here -- slots without a target are the empty ones.
     if cfg:
-        kept, skipped = [], []
-        for t in cfg["targets"]:
-            if t.get("kind") == "amc" and slot_absent(crate_name, t.get("slot")):
-                skipped.append(t["id"])
-            else:
-                kept.append(t)
-        if skipped:
-            print("empty slots (no board): %s -- not swept" % ", ".join(skipped),
-                  file=sys.stderr, flush=True)
-        cfg["targets"] = kept
+        bridged_slots = {t.get("slot") for t in cfg["targets"]
+                         if t.get("kind") == "amc"}
         cfg["absent_slots"] = [a for a in range(1, 13)
-                               if slot_absent(crate_name, a)]
+                               if a not in bridged_slots]
     derived = [a for a in range(1, 13)
                if fec_lookup(crate_name, a) and not fec_explicit(crate_name, a)]
     if derived:

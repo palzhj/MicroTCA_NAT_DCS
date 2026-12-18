@@ -19,6 +19,9 @@ telnet CLI, so they can run while someone is logged in.
 
 The old psensor bridge now lives in [`abandoned/psensor/`](abandoned/psensor/README.md).
 
+**How to open the dashboards, query metrics, activate a board or read a single
+sensor:** [`docs/access.md`](docs/access.md).
+
 ## Target crate
 
 | Property | Value |
